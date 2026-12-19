@@ -26,6 +26,18 @@ The [Build workflow](../.github/workflows/build.yml) then:
 5. Builds the portable zip, with the same license files.
 6. Smoke-tests install, upgrade and uninstall on a clean runner.
 7. Publishes the GitHub release with SHA-256 sums.
+8. Publishes the same version to Drydock (`https://registry.dodd.rocks/projects/dbclient`, home
+   LAN only): the `drydock` job runs on the self-hosted `drydock` runner in the home cluster and
+   uploads the Windows installer and portable zip plus a separate macOS build (`macos-drydock`).
+   Notes are the GitHub release's.
+
+**Mac auto-update (Drydock builds only).** The `macos-drydock` build turns on the cargo feature
+`drydock-updates` and merges `src-tauri/tauri.drydock.conf.json` (updater endpoint + public key,
+`createUpdaterArtifacts`). That app checks Drydock at launch and from *dbclient → Check for
+Updates…*, asks, then installs and relaunches. The update bundle (`.app.tar.gz`) is signed with
+the `TAURI_SIGNING_PRIVATE_KEY` secret (empty password; the key lives in `~/.tauri/dbclient.key`
+on Tim's Mac, never in the repo). Every other build, including the GitHub release's `.dmg`, has no
+updater.
 
 **Other builds.** Pushes and pull requests to `main` only build and test. *Run workflow* on the
 Actions tab makes an unsigned test installer that is never published.

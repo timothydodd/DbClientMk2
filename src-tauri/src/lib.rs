@@ -1,4 +1,5 @@
 mod commands;
+mod updates;
 
 use std::sync::Arc;
 
@@ -60,7 +61,7 @@ pub fn run() {
         std::process::id()
     ));
 
-    tauri::Builder::default()
+    updates::init(tauri::Builder::default())
         // Must be registered first: a second launch just focuses this instance.
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| show_main_window(app)))
         .plugin(tauri_plugin_opener::init())
@@ -77,6 +78,7 @@ pub fn run() {
             let workspace = Workspace::new(store, Arc::new(TauriSink(app.handle().clone())), env!("CARGO_PKG_VERSION").to_string());
             app.manage(AppState { workspace });
             show_main_window(app.handle());
+            updates::check_at_launch(app.handle());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -112,6 +114,8 @@ pub fn run() {
             commands::app_info,
             commands::format_sql,
             commands::generate_update_script,
+            updates::updates_enabled,
+            updates::check_for_updates,
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")

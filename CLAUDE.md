@@ -19,6 +19,9 @@ npx tauri build --bundles app,dmg   # target/release/bundle/{macos,dmg}/
 CI builds an Apple Silicon `.dmg` in the `macos` job of `.github/workflows/build.yml`. It is
 ad-hoc signed, not notarized: a downloaded copy needs
 `xattr -dr com.apple.quarantine "/Applications/dbclient.app"` before it opens.
+Tag builds also publish to Drydock (`drydock` job, self-hosted runner); only that macOS build
+has the self-updater (`--features drydock-updates --config src-tauri/tauri.drydock.conf.json`,
+`src-tauri/src/updates.rs`). See `docs/releasing.md`.
 
 **In WSL (checks only):**
 ```bash

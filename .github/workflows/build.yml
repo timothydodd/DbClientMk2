@@ -169,6 +169,70 @@ jobs:
           path: artifacts/
           if-no-files-found: error
 
+  # Tag builds only: the macOS build published to Drydock. Same as the macos job plus the
+  # self-updater (feature drydock-updates + tauri.drydock.conf.json) and its signed update bundle
+  # (.app.tar.gz + .sig, signed with the TAURI_SIGNING_PRIVATE_KEY secret). The GitHub release keeps
+  # the macos job's .dmg, which has no updater.
+  macos-drydock:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
+        with:
+          toolchain: stable
+
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+
+      - name: Version
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Tag must be vX.Y.Z (got $GITHUB_REF_NAME)"; exit 1; }
+          echo "APP_VERSION=$version" >> "$GITHUB_ENV"
+          echo "{\"version\": \"$version\"}" > src-tauri/tauri.version.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build app (.app + .dmg + update bundle)
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: npx tauri build --bundles app,dmg --features drydock-updates --config src-tauri/tauri.version.json --config src-tauri/tauri.drydock.conf.json
+
+      - name: Verify bundle signature
+        shell: bash
+        run: |
+          app=$(ls -d target/release/bundle/macos/*.app | head -n 1)
+          codesign --verify --deep --strict --verbose=2 "$app"
+
+      # Drydock matches the update bundle to the app by platform/arch in the name and needs the
+      # .sig next to it.
+      - name: Collect the downloads
+        shell: bash
+        run: |
+          mkdir -p artifacts
+          cp target/release/bundle/dmg/*.dmg "artifacts/dbclient-$APP_VERSION-macos-arm64.dmg"
+          bundle=$(ls target/release/bundle/macos/*.app.tar.gz | head -n 1)
+          cp "$bundle" "artifacts/dbclient-$APP_VERSION-macos-arm64.app.tar.gz"
+          cp "$bundle.sig" "artifacts/dbclient-$APP_VERSION-macos-arm64.app.tar.gz.sig"
+          ls -l artifacts
+
+      - name: Upload macOS Drydock build
+        uses: actions/upload-artifact@v7
+        with:
+          name: dbclient-macos-drydock
+          path: artifacts/
+          if-no-files-found: error
+
   # Tag builds and manual runs: signing (tags only) and the installer.
   release:
     needs: build
@@ -369,3 +433,54 @@ jobs:
             artifacts/SHA256SUMS.txt
             artifacts/THIRD_PARTY_LICENSES.txt
           generate_release_notes: true
+
+  # Publishes the same release to Drydock (https://registry.dodd.rocks/projects/dbclient): the
+  # Windows installer and portable zip, and the Drydock macOS build with its update bundle. Runs on
+  # the self-hosted runner in the home cluster (GitHub's runners can't reach Drydock), which
+  # provides drydock-release and the Drydock token.
+  drydock:
+    needs: [github-release, macos-drydock]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: drydock
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: dbclient-release
+          path: windows
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: dbclient-macos-drydock
+          path: macos
+
+      # Notes: the GitHub release body, else the tag message, else the commits since the last tag.
+      - name: Release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$GITHUB_REF_NAME"
+          git fetch --force origin "refs/tags/$tag:refs/tags/$tag"
+          gh release view "$tag" -R "$GITHUB_REPOSITORY" --json body -q .body > notes.md 2>/dev/null || true
+          if [ ! -s notes.md ] && [ "$(git cat-file -t "$tag")" = tag ]; then
+            git for-each-ref "refs/tags/$tag" --format='%(contents)' > notes.md
+          fi
+          if [ ! -s notes.md ]; then
+            prev=$(git describe --tags --abbrev=0 "$tag^" 2>/dev/null || true)
+            git log --pretty='- %s' ${prev:+"$prev.."}"$tag" > notes.md
+          fi
+          cat notes.md
+
+      - name: Publish to Drydock
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          mkdir dist
+          cp windows/dbclient-Setup-*.exe windows/dbclient-*-portable.zip windows/THIRD_PARTY_LICENSES.txt macos/* dist/
+          (cd dist && sha256sum dbclient-* | grep -v '\.sig$' > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          drydock-release dbclient "$version" --notes-file notes.md dist/*
