@@ -40,8 +40,8 @@ prompt. Release builds are code-signed; check downloads against `SHA256SUMS.txt`
 Needs Windows 10 1809 or later. The installer adds the Microsoft Edge WebView2 runtime if it's
 missing.
 
-**macOS (Apple Silicon):** download `dbclient-<version>-macos-arm64.dmg` and drag dbclient to
-Applications. The Mac build isn't notarized yet, so clear the download quarantine once:
+**macOS (Apple Silicon):** the Mac build, `dbclient-<version>-macos-arm64.dmg`, is published
+separately, not on GitHub Releases. Drag dbclient to Applications. The Mac build isn't notarized yet, so clear the download quarantine once:
 `xattr -dr com.apple.quarantine /Applications/dbclient.app`. Windows Authentication and LocalDB
 are Windows-only.
 

@@ -96,143 +96,6 @@ jobs:
           path: artifacts/licenses/
           if-no-files-found: error
 
-  # macOS (Apple Silicon): tests, then an .app in a .dmg. Runs on every push and PR so a change
-  # that breaks the Mac build fails CI; tag builds attach the .dmg to the release. Not notarized:
-  # Tauri signs ad-hoc, so a downloaded copy needs "xattr -dr com.apple.quarantine" (see README)
-  # until an Apple Developer ID is set up.
-  macos:
-    runs-on: macos-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-
-      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
-        with:
-          toolchain: stable
-
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-
-      # Same rules as the Windows build: tag, manual input, or 0.0.<run>.
-      - name: Version
-        shell: bash
-        env:
-          INPUT_VERSION: ${{ github.event.inputs.version }}
-        run: |
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            version="${GITHUB_REF_NAME#v}"
-          elif [[ "$INPUT_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            version="$INPUT_VERSION"
-          else
-            version="0.0.$GITHUB_RUN_NUMBER"
-          fi
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Tag must be vX.Y.Z (got $GITHUB_REF_NAME)"; exit 1; }
-          echo "APP_VERSION=$version" >> "$GITHUB_ENV"
-          echo "{\"version\": \"$version\"}" > src-tauri/tauri.version.json
-          echo "Version $version"
-
-      - name: Install frontend dependencies
-        run: npm ci
-
-      # The macOS-only code paths (credential encryption, paths) are exercised here.
-      - name: Test
-        run: cargo test -p dbclient-core -p dbclient-store -p dbclient-data -p dbclient-engine
-
-      - name: Build app (.app + .dmg)
-        run: npx tauri build --bundles app,dmg --config src-tauri/tauri.version.json
-
-      # An app whose bundle isn't sealed (only the linker's signature on the binary) is reported as
-      # "damaged" by Gatekeeper once downloaded. bundle.macOS.signingIdentity "-" makes Tauri sign it
-      # ad-hoc; this keeps that from regressing.
-      - name: Verify bundle signature
-        shell: bash
-        run: |
-          app=$(ls -d target/release/bundle/macos/*.app | head -n 1)
-          codesign -dv --verbose=2 "$app" 2>&1 | grep -E "Signature|flags|Sealed Resources"
-          codesign --verify --deep --strict --verbose=2 "$app"
-
-      - name: Collect the download
-        shell: bash
-        run: |
-          mkdir -p artifacts
-          cp target/release/bundle/dmg/*.dmg "artifacts/dbclient-$APP_VERSION-macos-arm64.dmg"
-          cd artifacts && shasum -a 256 *.dmg | tee SHA256SUMS-macos.txt
-
-      - name: Upload macOS build
-        uses: actions/upload-artifact@v7
-        with:
-          name: dbclient-macos
-          path: artifacts/
-          if-no-files-found: error
-
-  # Tag builds only: the macOS build published to Drydock. Same as the macos job plus the
-  # self-updater (feature drydock-updates + tauri.drydock.conf.json) and its signed update bundle
-  # (.app.tar.gz + .sig, signed with the TAURI_SIGNING_PRIVATE_KEY secret). The GitHub release keeps
-  # the macos job's .dmg, which has no updater.
-  macos-drydock:
-    if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: macos-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-
-      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
-        with:
-          toolchain: stable
-
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
-
-      - name: Version
-        shell: bash
-        run: |
-          version="${GITHUB_REF_NAME#v}"
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Tag must be vX.Y.Z (got $GITHUB_REF_NAME)"; exit 1; }
-          echo "APP_VERSION=$version" >> "$GITHUB_ENV"
-          echo "{\"version\": \"$version\"}" > src-tauri/tauri.version.json
-
-      - name: Install frontend dependencies
-        run: npm ci
-
-      - name: Build app (.app + .dmg + update bundle)
-        env:
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        run: npx tauri build --bundles app,dmg --features drydock-updates --config src-tauri/tauri.version.json --config src-tauri/tauri.drydock.conf.json
-
-      - name: Verify bundle signature
-        shell: bash
-        run: |
-          app=$(ls -d target/release/bundle/macos/*.app | head -n 1)
-          codesign --verify --deep --strict --verbose=2 "$app"
-
-      # Drydock matches the update bundle to the app by platform/arch in the name and needs the
-      # .sig next to it.
-      - name: Collect the downloads
-        shell: bash
-        run: |
-          mkdir -p artifacts
-          cp target/release/bundle/dmg/*.dmg "artifacts/dbclient-$APP_VERSION-macos-arm64.dmg"
-          bundle=$(ls target/release/bundle/macos/*.app.tar.gz | head -n 1)
-          cp "$bundle" "artifacts/dbclient-$APP_VERSION-macos-arm64.app.tar.gz"
-          cp "$bundle.sig" "artifacts/dbclient-$APP_VERSION-macos-arm64.app.tar.gz.sig"
-          ls -l artifacts
-
-      - name: Upload macOS Drydock build
-        uses: actions/upload-artifact@v7
-        with:
-          name: dbclient-macos-drydock
-          path: artifacts/
-          if-no-files-found: error
-
   # Tag builds and manual runs: signing (tags only) and the installer.
   release:
     needs: build
@@ -398,9 +261,9 @@ jobs:
           path: ${{ runner.temp }}/installer-logs/
 
   # Only this job can write to the repository, and only for an approved tag whose installer passed
-  # the smoke test.
+  # the smoke test. The macOS build is made and published locally (docs/releasing.md), not here.
   github-release:
-    needs: [release, installer-smoke, macos]
+    needs: [release, installer-smoke]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -412,22 +275,10 @@ jobs:
           name: dbclient-release
           path: artifacts
 
-      - uses: actions/download-artifact@v8
-        with:
-          name: dbclient-macos
-          path: artifacts-macos
-
-      # One SHA256SUMS.txt for every download.
-      - name: Add the macOS download
-        run: |
-          cp artifacts-macos/*.dmg artifacts/
-          cat artifacts-macos/SHA256SUMS-macos.txt >> artifacts/SHA256SUMS.txt
-
       - name: Create GitHub release
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
           files: |
-            artifacts/dbclient-*-macos-arm64.dmg
             artifacts/dbclient-Setup-*.exe
             artifacts/dbclient-*-portable.zip
             artifacts/SHA256SUMS.txt
@@ -435,11 +286,12 @@ jobs:
           generate_release_notes: true
 
   # Publishes the same release to Drydock (https://registry.dodd.rocks/projects/dbclient): the
-  # Windows installer and portable zip, and the Drydock macOS build with its update bundle. Runs on
+  # Windows installer and portable zip. The macOS build is made and published locally
+  # (docs/releasing.md); this adds to the version's release and leaves its Mac files alone. Runs on
   # the self-hosted runner in the home cluster (GitHub's runners can't reach Drydock), which
   # provides drydock-release and the Drydock token.
   drydock:
-    needs: [github-release, macos-drydock]
+    needs: github-release
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: drydock
     timeout-minutes: 20
@@ -454,11 +306,6 @@ jobs:
         with:
           name: dbclient-release
           path: windows
-
-      - uses: actions/download-artifact@v8
-        with:
-          name: dbclient-macos-drydock
-          path: macos
 
       # Notes: the GitHub release body, else the tag message, else the commits since the last tag.
       - name: Release notes
@@ -481,6 +328,7 @@ jobs:
         run: |
           version="${GITHUB_REF_NAME#v}"
           mkdir dist
-          cp windows/dbclient-Setup-*.exe windows/dbclient-*-portable.zip windows/THIRD_PARTY_LICENSES.txt macos/* dist/
-          (cd dist && sha256sum dbclient-* | grep -v '\.sig$' > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          cp windows/dbclient-Setup-*.exe windows/dbclient-*-portable.zip windows/THIRD_PARTY_LICENSES.txt dist/
+          # Windows files only; the Mac files and their SHA256SUMS-macos.txt are uploaded locally.
+          (cd dist && sha256sum dbclient-* > SHA256SUMS.txt && cat SHA256SUMS.txt)
           drydock-release dbclient "$version" --notes-file notes.md dist/*

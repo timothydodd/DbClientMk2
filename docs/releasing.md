@@ -28,16 +28,39 @@ The [Build workflow](../.github/workflows/build.yml) then:
 7. Publishes the GitHub release with SHA-256 sums.
 8. Publishes the same version to Drydock (`https://registry.dodd.rocks/projects/dbclient`, home
    LAN only): the `drydock` job runs on the self-hosted `drydock` runner in the home cluster and
-   uploads the Windows installer and portable zip plus a separate macOS build (`macos-drydock`).
-   Notes are the GitHub release's.
+   uploads the Windows installer and portable zip. Notes are the GitHub release's.
 
-**Mac auto-update (Drydock builds only).** The `macos-drydock` build turns on the cargo feature
+CI has no macOS jobs: the Mac build is made and published from a Mac (below).
+
+## Mac release (local)
+
+On an Apple Silicon Mac, from the release tag, with the version in
+`src-tauri/tauri.version.json` (`{"version": "X.Y.Z"}`):
+
+```bash
+export CI=true   # the dmg step opens no Finder window
+export TAURI_SIGNING_PRIVATE_KEY="$(cat ~/.tauri/dbclient.key)" TAURI_SIGNING_PRIVATE_KEY_PASSWORD=""
+npx tauri build --bundles app,dmg --features drydock-updates \
+  --config src-tauri/tauri.version.json --config src-tauri/tauri.drydock.conf.json
+```
+
+Copy `target/release/bundle/dmg/*.dmg` and `target/release/bundle/macos/*.app.tar.gz` (+ `.sig`)
+to `dbclient-<version>-macos-arm64.{dmg,app.tar.gz,app.tar.gz.sig}` (Drydock matches the update
+bundle to the app by platform/arch in the name and needs the `.sig` next to it), write their sums
+to `SHA256SUMS-macos.txt` (`shasum -a 256 *.dmg *.app.tar.gz`; CI's `SHA256SUMS.txt` covers
+Windows only), then publish (adds to the version's release, replacing files of the same name):
+
+```bash
+~/github/drydock/scripts/publish.sh dbclient <version> --notes-file notes.md \
+  dbclient-<version>-macos-arm64.{dmg,app.tar.gz,app.tar.gz.sig} SHA256SUMS-macos.txt
+```
+
+**Mac auto-update (Drydock builds only).** That build turns on the cargo feature
 `drydock-updates` and merges `src-tauri/tauri.drydock.conf.json` (updater endpoint + public key,
 `createUpdaterArtifacts`). That app checks Drydock at launch and from *dbclient → Check for
 Updates…*, asks, then installs and relaunches. The update bundle (`.app.tar.gz`) is signed with
-the `TAURI_SIGNING_PRIVATE_KEY` secret (empty password; the key lives in `~/.tauri/dbclient.key`
-on Tim's Mac, never in the repo). Every other build, including the GitHub release's `.dmg`, has no
-updater.
+`TAURI_SIGNING_PRIVATE_KEY` (empty password; the key lives in `~/.tauri/dbclient.key` on Tim's
+Mac, never in the repo). Every other build has no updater.
 
 **Other builds.** Pushes and pull requests to `main` only build and test. *Run workflow* on the
 Actions tab makes an unsigned test installer that is never published.
