@@ -16,9 +16,12 @@ npm run tauri dev
 cargo test -p dbclient-core -p dbclient-store -p dbclient-data -p dbclient-engine
 npx tauri build --bundles app,dmg   # target/release/bundle/{macos,dmg}/
 ```
-CI builds an Apple Silicon `.dmg` in the `macos` job of `.github/workflows/build.yml`. It is
-ad-hoc signed, not notarized: a downloaded copy needs
-`xattr -dr com.apple.quarantine "/Applications/dbclient.app"` before it opens.
+CI has no macOS jobs: **Mac releases are built and published to Drydock locally** ("Mac release
+(local)" in `docs/releasing.md`). `scripts/release-mac.sh` signs it with Developer ID,
+notarizes and staples it (`DRY_RUN=1` builds without publishing). Only that Drydock
+build has the self-updater (`--features drydock-updates --config src-tauri/tauri.drydock.conf.json`,
+`src-tauri/src/updates.rs`). Tag builds publish the Windows files to Drydock (`drydock` job,
+self-hosted runner).
 
 **In WSL (checks only):**
 ```bash

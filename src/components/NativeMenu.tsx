@@ -30,6 +30,7 @@ export default function NativeMenu() {
   const menus = useAppMenus();
   const historyTick = useWorkspace((s) => s.historyTick);
   const [recent, setRecent] = useState<QueryHistoryEntry[]>([]);
+  const [canUpdate, setCanUpdate] = useState(false);
 
   // Actions read the latest closures through a ref, so the menu only rebuilds when what it shows
   // changes (labels, enabled, checked), not on every render.
@@ -37,6 +38,10 @@ export default function NativeMenu() {
   menusRef.current = menus;
   const recentRef = useRef(recent);
   recentRef.current = recent;
+
+  useEffect(() => {
+    void ipc.updatesEnabled().then(setCanUpdate).catch(() => setCanUpdate(false));
+  }, []);
 
   useEffect(() => {
     void ipc.getHistory(null, null).then((h) => setRecent(h.slice(0, RECENT_LIMIT))).catch(() => setRecent([]));
@@ -47,8 +52,9 @@ export default function NativeMenu() {
       JSON.stringify([
         MENU_NAMES.map((name) => macItems(menus[name]).map((i) => [i.label, i.separator, i.disabled, i.checked])),
         recent.map((h) => h.query),
+        canUpdate,
       ]),
-    [menus, recent],
+    [menus, recent, canUpdate],
   );
 
   const chain = useRef<Promise<void>>(Promise.resolve());
@@ -81,6 +87,9 @@ export default function NativeMenu() {
               text: "dbclient",
               items: [
                 { id: "about", text: "About dbclient", action: () => menusRef.current.Help.find((i) => i.label === "About dbclient")?.onSelect?.() },
+                ...(canUpdate
+                  ? [{ id: "check-updates", text: "Check for Updates…", action: () => void ipc.checkForUpdates(false).catch(() => {}) }]
+                  : []),
                 { item: "Separator" },
                 { item: "Services" },
                 { item: "Separator" },

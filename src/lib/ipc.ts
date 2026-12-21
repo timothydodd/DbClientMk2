@@ -67,3 +67,7 @@ export const fileExists = (path: string) => invoke<boolean>("file_exists", { pat
 export const appInfo = () => invoke<AppInfo>("app_info");
 export const formatSql = (sql: string) => invoke<string>("format_sql", { sql });
 export const generateUpdateScript = (request: UpdateScriptRequest) => invoke<UpdateScript>("generate_update_script", { request });
+/** Only the macOS build published to Drydock can update itself (cargo feature `drydock-updates`). */
+export const updatesEnabled = () => invoke<boolean>("updates_enabled");
+/** Checks Drydock for a newer release; the backend asks before installing and relaunches. */
+export const checkForUpdates = (quiet: boolean) => invoke<void>("check_for_updates", { quiet });
