@@ -201,12 +201,9 @@ export default function SqlEditor({ connId, connType, database, tab, fontSize, w
       sql({ dialect: dialect(connType), upperCaseKeywords: true }),
       highlight,
       search({ top: true }),
-      keymap.of([
-        ...searchKeymap,
-        { key: "Mod-/", run: toggleLineComment },
-        { key: "F5", run: () => (void useWorkspace.getState().execute(), true) },
-        { key: "Mod-Enter", run: () => (void useWorkspace.getState().execute(), true) },
-      ]),
+      // Execute, comment and find are app commands with rebindable keys (useShortcuts), so the
+      // editor binds none of them itself.
+      keymap.of(searchKeymap.filter((k) => k.key !== "Mod-f")),
       autocompletion({ override: [source], activateOnTyping: true, maxRenderedOptions: 80, icons: true, defaultKeymap: true, closeOnBlur: true, activateOnTypingDelay: 60 }),
       hover,
       lint,

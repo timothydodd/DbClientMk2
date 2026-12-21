@@ -18,7 +18,8 @@ rewrite of the earlier Avalonia app, with the same features and the same `~/.dbc
   inline, close others / to the right / to the left. Everything is restored on launch.
 - **Editor:** CodeMirror with SQL highlighting and **context-aware IntelliSense** (tables in scope,
   columns of those tables, aliases, JOIN conditions, dialect keywords). Run the selection or the
-  whole editor, format, explain, toggle comments, cancel a running query.
+  whole editor, format, explain, toggle comments, cancel a running query. SQL Server scripts can
+  use `GO` (and `GO n`) between batches.
 - **Schema tree:** databases, schemas, tables, views, procedures, columns (type, PK, nullability).
   Filter bar with AND/OR syntax (`customer order|client name`). Right-click for SELECT / INSERT /
   UPDATE / DELETE / CREATE / DROP scripts; double-click a table for `SELECT TOP(100)`.
@@ -26,7 +27,8 @@ rewrite of the earlier Avalonia app, with the same features and the same `~/.dbc
   (primary keys detected); multiple result sets; in-grid filter; `NULL` shown distinctly; copy
   cell / rows / all / as INSERT; export CSV and JSON; row limit with a truncation banner; server
   messages; errors with line numbers.
-- **History:** per-connection panel and a Query → History menu with search.
+- **History:** per-connection panel and a Query → History menu with search. Delete single entries,
+  clear one connection, or purge everything (Query → Clear All History; removes `history.json`).
 - **DACPAC:** export and import through SqlPackage when it's installed; rename and delete
   databases from the tree.
 - **Themes:** Dark, Dracula and Light, switched at runtime (Ctrl+T).
@@ -62,6 +64,8 @@ right-click menu then offers Export DACPAC and Import DACPAC.
 
 ## Keyboard shortcuts
 
+These are the defaults; change them in File → Options → Keyboard.
+
 | Shortcut | Action |
 |---|---|
 | Ctrl+N / Ctrl+W | New / close query tab |
@@ -78,6 +82,7 @@ right-click menu then offers Export DACPAC and Import DACPAC.
 | Ctrl+Shift+E / Ctrl+Shift+R | Schema filter / results filter |
 | Ctrl+L / Ctrl+H | Connection panel / history panel |
 | Ctrl+T | Cycle theme |
+| Ctrl+, | Options |
 | F1 | Keyboard shortcuts |
 
 ## Documentation

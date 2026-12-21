@@ -41,6 +41,7 @@ let appState: AppState = {
   leftPanelWidth: 260,
   editorHeightRatio: 0.55,
   historyPanelWidth: 280,
+  keyBindings: {},
 };
 
 const schema: DbDatabase = {
@@ -107,6 +108,8 @@ const handlers: Record<string, (a: Record<string, unknown>) => unknown> = {
   test_connection: () => ({ ok: true, message: "Connection successful!" }),
   get_history: () => [{ query: "SELECT * FROM people", database: "demo.db", connection: "Demo", connectionId: "demo", executedAt: new Date().toISOString() }],
   add_history: () => null,
+  delete_history_entry: () => 1,
+  clear_history: () => 1,
   sqlpackage_path: () => null,
   app_info: () => ({ version: "dev", dataDir: "C:\\Users\\me\\.dbclient", logFile: "C:\\Users\\me\\.dbclient\\log.txt", os: "browser", sqlpackagePath: null }),
   format_sql: (a) => String(a.sql).toUpperCase(),

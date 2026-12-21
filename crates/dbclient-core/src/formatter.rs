@@ -1,6 +1,8 @@
 //! A small SQL pretty-printer: clause keywords on their own lines, SELECT list items one per
 //! line, AND/OR indented. String literals and comments pass through untouched.
 
+use crate::batches::{split_pieces, Piece};
+
 const KEYWORDS: &[&str] = &[
     "SELECT", "FROM", "WHERE", "JOIN", "INNER", "LEFT", "RIGHT", "CROSS", "FULL", "OUTER", "ON", "AND", "OR", "GROUP", "BY",
     "ORDER", "HAVING", "INSERT", "INTO", "VALUES", "UPDATE", "SET", "DELETE", "CREATE", "ALTER", "DROP", "TABLE", "VIEW", "INDEX",
@@ -39,6 +41,23 @@ pub fn format(sql: &str) -> String {
     if sql.trim().is_empty() {
         return sql.to_string();
     }
+    // `GO` has to stay alone on its line, so each batch is formatted on its own.
+    let pieces = split_pieces(sql);
+    if pieces.len() == 1 {
+        return format_batch(sql);
+    }
+    let mut lines: Vec<String> = Vec::new();
+    for piece in pieces {
+        match piece {
+            Piece::Sql { sql, .. } if sql.trim().is_empty() => {}
+            Piece::Sql { sql, .. } => lines.push(format_batch(sql)),
+            Piece::Go { line, .. } => lines.push(line.trim().to_string()),
+        }
+    }
+    lines.join("\n")
+}
+
+fn format_batch(sql: &str) -> String {
     let tokens = tokenize(sql);
     let mut out = String::new();
     let indent = "    ";
@@ -190,6 +209,11 @@ fn tokenize(sql: &str) -> Vec<Token> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn go_stays_on_its_own_line() {
+        assert_eq!(format("select 1\nGO\nselect 2\ngo 3\n"), "SELECT 1\nGO\nSELECT 2\ngo 3");
+    }
 
     #[test]
     fn formats_a_simple_select() {

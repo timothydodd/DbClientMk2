@@ -47,6 +47,8 @@ export interface AppState {
   leftPanelWidth: number | null;
   editorHeightRatio: number | null;
   historyPanelWidth: number | null;
+  /** Changed shortcuts: command id -> chords (see lib/shortcuts.ts). */
+  keyBindings: Record<string, string[]>;
 }
 
 export interface TabState {

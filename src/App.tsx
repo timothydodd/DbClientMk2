@@ -9,6 +9,7 @@ import DacpacDialogs from "./components/DacpacDialogs";
 import { ConfirmDialogs, HostKeyDialog, Toasts } from "./components/Dialogs";
 import ErrorBoundary from "./components/ErrorBoundary";
 import HistoryPanel from "./components/HistoryPanel";
+import OptionsDialog from "./components/OptionsDialog";
 import QueryTabStrip from "./components/QueryTabStrip";
 import ResultsPanel from "./components/ResultsPanel";
 import Splitter from "./components/Splitter";
@@ -105,6 +106,7 @@ export default function App() {
       <ApplyChangesDialog />
       <DacpacDialogs />
       <HostKeyDialog />
+      <OptionsDialog />
       <AboutDialog />
       <ConfirmDialogs />
       <Toasts />

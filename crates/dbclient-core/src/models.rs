@@ -199,6 +199,9 @@ pub struct AppState {
     /// Editor height as a fraction of editor + results height (0..1).
     pub editor_height_ratio: Option<f64>,
     pub history_panel_width: Option<f64>,
+    /// Keyboard shortcuts the user changed: command id -> chords ("Ctrl+Shift+F"), replacing that
+    /// command's defaults. An empty list means the command has no shortcut.
+    pub key_bindings: std::collections::BTreeMap<String, Vec<String>>,
 }
 
 impl Default for AppState {
@@ -217,6 +220,7 @@ impl Default for AppState {
             left_panel_width: None,
             editor_height_ratio: None,
             history_panel_width: None,
+            key_bindings: Default::default(),
         }
     }
 }

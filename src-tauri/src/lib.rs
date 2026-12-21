@@ -102,6 +102,8 @@ pub fn run() {
             commands::external_connection_string,
             commands::get_history,
             commands::add_history,
+            commands::delete_history_entry,
+            commands::clear_history,
             commands::answer_host_key,
             commands::sqlpackage_path,
             commands::run_sqlpackage,

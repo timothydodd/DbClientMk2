@@ -123,7 +123,9 @@ export default function SchemaTree({ conn }: { conn: ConnectionTab }) {
     switch (n.type) {
       case "database": {
         const items: MenuItemSpec[] = [{ label: "Switch to Database", onSelect: () => void ws.switchDatabase(conn.config.id, n.name) }, { separator: true, label: "" }, copy];
-        if (sql.supportsRenameDatabase(type) || sql.supportsDropDatabase(type)) {
+        // SQL Server's master can be connected to, not renamed or dropped.
+        const isSystem = type === "sqlServer" && n.name.toLowerCase() === "master";
+        if (!isSystem && (sql.supportsRenameDatabase(type) || sql.supportsDropDatabase(type))) {
           items.push({ separator: true, label: "" });
           if (sql.supportsRenameDatabase(type)) items.push({ label: "Rename Database...", onSelect: () => void renameDatabase(n.name) });
           if (sql.supportsDropDatabase(type)) items.push({ label: "Delete Database...", danger: true, onSelect: () => void deleteDatabase(n.name) });

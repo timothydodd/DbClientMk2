@@ -46,6 +46,9 @@ export const externalConnectionString = (id: string, database: string) => invoke
 // --- history ---
 export const getHistory = (connectionId: string | null, filter: string | null) =>
   invoke<QueryHistoryEntry[]>("get_history", { connectionId, filter });
+export const deleteHistoryEntry = (entry: QueryHistoryEntry) => invoke<number>("delete_history_entry", { entry });
+/** `null` purges every connection's history. Resolves to the number of entries removed. */
+export const clearHistory = (connectionId: string | null) => invoke<number>("clear_history", { connectionId });
 export const addHistory = (connectionId: string, database: string, query: string) => invoke<void>("add_history", { connectionId, database, query });
 
 // --- ssh ---

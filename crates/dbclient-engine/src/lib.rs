@@ -412,6 +412,17 @@ impl Workspace {
         })
     }
 
+    /// Deletes one entry (matched on connection, time and text).
+    pub fn delete_history_entry(&self, entry: &QueryHistoryEntry) -> Result<usize> {
+        self.store
+            .remove_history(|e| e.connection_id == entry.connection_id && e.executed_at == entry.executed_at && e.query == entry.query)
+    }
+
+    /// Purges one connection's history, or everything (deleted connections included) for `None`.
+    pub fn clear_history(&self, connection_id: Option<&str>) -> Result<usize> {
+        self.store.remove_history(|e| connection_id.is_none_or(|id| e.connection_id == id))
+    }
+
     // --- SSH host keys -------------------------------------------------------------
 
     pub fn answer_host_key(&self, request_id: &str, trust: bool) {
@@ -500,6 +511,15 @@ mod tests {
         ws.add_history(&saved.id, "x.db", "SELECT 1").unwrap();
         assert_eq!(ws.history(Some(&saved.id), None).len(), 1);
         assert_eq!(ws.history(Some(&saved.id), None)[0].connection, "t");
+        ws.add_history("other", "x.db", "SELECT 2").unwrap();
+        let entry = ws.history(Some(&saved.id), None).remove(0);
+        assert_eq!(ws.delete_history_entry(&entry).unwrap(), 1);
+        assert_eq!(ws.history(None, None).len(), 1);
+        ws.add_history(&saved.id, "x.db", "SELECT 3").unwrap();
+        assert_eq!(ws.clear_history(Some(&saved.id)).unwrap(), 1);
+        assert_eq!(ws.history(None, None)[0].connection_id, "other");
+        assert_eq!(ws.clear_history(None).unwrap(), 1);
+        assert!(ws.history(None, None).is_empty());
         ws.close_connection(&saved.id).await;
         assert!(ws.execute_query(&saved.id, "j", "x.db", "SELECT 1").await.is_err());
     }

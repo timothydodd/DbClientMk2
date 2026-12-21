@@ -17,7 +17,7 @@ import {
   restoreTabsForDatabase,
   type TabSets,
 } from "../lib/tabs";
-import { connectionTitle, type AppState, type ConnectionConfig, type DbDatabase, type HostKeyEvent, type QueryResult, type ThemeName } from "../lib/types";
+import { connectionTitle, type AppState, type ConnectionConfig, type DbDatabase, type HostKeyEvent, type QueryHistoryEntry, type QueryResult, type ThemeName } from "../lib/types";
 import { normalizeTheme, useThemeStore } from "./theme";
 import { toast } from "./toast";
 import { ui, useUiStore } from "./ui";
@@ -182,6 +182,8 @@ interface WorkspaceState {
   cycleTheme: () => void;
   setMaxRows: (n: number) => void;
   zoom: (delta: number | null) => void;
+  setFontSize: (size: number) => void;
+  setKeyBindings: (bindings: Record<string, string[]>) => void;
   toggleWordWrap: () => void;
   toggleConnectionPanel: () => void;
   toggleHistoryPanel: () => void;
@@ -196,6 +198,9 @@ interface WorkspaceState {
   saveState: () => Promise<void>;
   scheduleAutosave: () => void;
   bumpHistory: () => void;
+  deleteHistoryEntry: (entry: QueryHistoryEntry) => Promise<void>;
+  /** Purges one connection's history, or all of it for `null`, after confirming. */
+  clearHistory: (connectionId: string | null) => Promise<void>;
 }
 
 export const useWorkspace = create<WorkspaceState>((set, get) => {
@@ -726,6 +731,15 @@ export const useWorkspace = create<WorkspaceState>((set, get) => {
       });
       get().scheduleAutosave();
     },
+    setFontSize: (size) => {
+      if (!Number.isFinite(size)) return;
+      set((s) => (s.appState ? { appState: { ...s.appState, editorFontSize: Math.min(MAX_FONT, Math.max(MIN_FONT, Math.round(size))) } } : {}));
+      get().scheduleAutosave();
+    },
+    setKeyBindings: (keyBindings) => {
+      set((s) => (s.appState ? { appState: { ...s.appState, keyBindings } } : {}));
+      void get().saveState();
+    },
     toggleWordWrap: () => {
       set((s) => (s.appState ? { appState: { ...s.appState, editorWordWrap: !s.appState.editorWordWrap } } : {}));
       get().scheduleAutosave();
@@ -805,6 +819,30 @@ export const useWorkspace = create<WorkspaceState>((set, get) => {
       autosaveTimer = setTimeout(() => void get().saveState(), 3000);
     },
     bumpHistory: () => set({ historyTick: ++historyTick }),
+    deleteHistoryEntry: async (entry) => {
+      try {
+        await ipc.deleteHistoryEntry(entry);
+      } catch (e) {
+        toast.error(`Could not delete the history entry: ${errorMessage(e)}`);
+      }
+      get().bumpHistory();
+    },
+    clearHistory: async (connectionId) => {
+      const saved = connectionId ? get().appState?.savedConnections.find((c) => c.id === connectionId) : undefined;
+      const scope = connectionId ? `the query history for "${saved ? connectionTitle(saved) : "this connection"}"` : "the query history of every connection";
+      const ok = await ui.confirm(connectionId ? "Clear History" : "Clear All History", `Permanently delete ${scope}?\n\nThis cannot be undone.`, {
+        okText: connectionId ? "Clear" : "Clear All",
+        danger: true,
+      });
+      if (!ok) return;
+      try {
+        const removed = await ipc.clearHistory(connectionId);
+        toast.success(removed ? `Deleted ${fmtCount(removed)} history ${removed === 1 ? "entry" : "entries"}` : "History was already empty");
+      } catch (e) {
+        toast.error(`Could not clear history: ${errorMessage(e)}`);
+      }
+      get().bumpHistory();
+    },
   };
 });
 
@@ -820,6 +858,7 @@ function pickLive(s: AppState | null) {
     leftPanelWidth: s.leftPanelWidth,
     editorHeightRatio: s.editorHeightRatio,
     historyPanelWidth: s.historyPanelWidth,
+    keyBindings: s.keyBindings,
   };
 }
 

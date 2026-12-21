@@ -1,5 +1,6 @@
 //! Pure, testable logic shared by the drivers, the engine and the Tauri shell.
 
+pub mod batches;
 pub mod export;
 pub mod formatter;
 pub mod intellisense;

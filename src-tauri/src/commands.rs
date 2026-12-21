@@ -130,6 +130,17 @@ pub fn add_history(state: State<'_, AppState>, connection_id: String, database: 
     state.workspace.add_history(&connection_id, &database, &query)
 }
 
+#[tauri::command]
+pub fn delete_history_entry(state: State<'_, AppState>, entry: QueryHistoryEntry) -> CmdResult<usize> {
+    state.workspace.delete_history_entry(&entry)
+}
+
+/// `connection_id: None` purges every connection's history.
+#[tauri::command]
+pub fn clear_history(state: State<'_, AppState>, connection_id: Option<String>) -> CmdResult<usize> {
+    state.workspace.clear_history(connection_id.as_deref())
+}
+
 // --- ssh ---------------------------------------------------------------------------
 
 #[tauri::command]

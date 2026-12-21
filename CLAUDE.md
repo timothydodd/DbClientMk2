@@ -82,6 +82,15 @@ src                      React app: components/, stores/ (zustand), lib/, hooks/
   query; `cancel_query(job_id)` cancels the token and the future is dropped. SQL Server affected
   rows come from a follow-up `SELECT @@ROWCOUNT` (tiberius hides DONE counts); PRINT output is
   captured by `messages.rs` from tiberius' DEBUG tracing events scoped to the query's task.
+- **`GO` batches (SQL Server).** `dbclient-core/src/batches.rs` splits a script at its `GO` lines
+  (`GO n` repeats; not inside strings, bracketed names or block comments). `sqlserver.rs` sends
+  the batches in order on one connection, stops at the first error and adds the batch's line
+  offset to the server's line number. The formatter formats each batch and keeps the `GO` lines.
+- **Keyboard shortcuts** are commands in `src/lib/shortcuts.ts` (`COMMANDS`, with default chords
+  like `Ctrl+Shift+F`; `Ctrl` also matches Cmd). `useShortcuts` looks the pressed chord up (capture
+  phase, so it wins over the editor) and `runCommand` runs it. What the user changed is
+  `AppState.keyBindings` (command id -> chords), edited in File > Options > Keyboard
+  (`OptionsDialog.tsx`). Add a command there, not as a key handler in a component.
 - **IntelliSense** lives in Rust (`dbclient-core/src/intellisense/`): `lexer.rs` tokenizes,
   `scope.rs` finds statements, CTEs, query blocks (subqueries, derived tables), sources with
   aliases, clauses, `DECLARE`d variables and temp tables; `parser.rs` classifies the caret;

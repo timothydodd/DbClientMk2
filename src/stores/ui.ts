@@ -1,5 +1,5 @@
 // Overlay state: dialogs (promise-based confirm / prompt), context menus, the connection editor,
-// SSH host-key prompts, DACPAC dialogs, About.
+// SSH host-key prompts, DACPAC dialogs, Options, About.
 
 import { create } from "zustand";
 import type { ReactNode } from "react";
@@ -67,7 +67,9 @@ interface UiState {
   hostKeys: HostKeyEvent[];
   dacpac: DacpacDialog;
   sqlpackageRun: SqlPackageRun | null;
-  about: "about" | "shortcuts" | null;
+  about: boolean;
+  /** Options dialog: the open page, or null. */
+  options: "general" | "keyboard" | null;
   applyChanges: { sql: string; expected: number; resolve: (r: { execute: boolean; sql: string }) => void } | null;
   /** Which pane has keyboard focus, so Ctrl+F can go to the right search box. */
   focusedPane: "editor" | "results" | "tree" | null;
@@ -91,8 +93,10 @@ interface UiState {
   openDacpac: (d: DacpacDialog) => void;
   openSqlPackageRun: (r: SqlPackageRun) => void;
   closeSqlPackageRun: () => void;
-  openAbout: (page: "about" | "shortcuts") => void;
+  openAbout: () => void;
   closeAbout: () => void;
+  openOptions: (page?: "general" | "keyboard") => void;
+  closeOptions: () => void;
   askApplyChanges: (sql: string, expected: number) => Promise<{ execute: boolean; sql: string }>;
   closeApplyChanges: () => void;
 }
@@ -107,7 +111,8 @@ export const useUiStore = create<UiState>((set, get) => ({
   hostKeys: [],
   dacpac: null,
   sqlpackageRun: null,
-  about: null,
+  about: false,
+  options: null,
   applyChanges: null,
   focusedPane: null,
   treeFilterTick: 0,
@@ -150,8 +155,10 @@ export const useUiStore = create<UiState>((set, get) => ({
   openDacpac: (d) => set({ dacpac: d }),
   openSqlPackageRun: (r) => set({ sqlpackageRun: r }),
   closeSqlPackageRun: () => set({ sqlpackageRun: null }),
-  openAbout: (page) => set({ about: page }),
-  closeAbout: () => set({ about: null }),
+  openAbout: () => set({ about: true }),
+  closeAbout: () => set({ about: false }),
+  openOptions: (page = "general") => set({ options: page }),
+  closeOptions: () => set({ options: null }),
   askApplyChanges: (sql, expected) => new Promise((resolve) => set({ applyChanges: { sql, expected, resolve } })),
   closeApplyChanges: () => set({ applyChanges: null }),
 }));

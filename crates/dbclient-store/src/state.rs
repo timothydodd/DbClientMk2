@@ -188,6 +188,30 @@ impl Store {
         write_text_atomic(&self.paths.history_file(), &json).map_err(|e| e.to_string())
     }
 
+    /// Deletes the entries `remove` matches and returns how many went. When nothing is left the
+    /// file itself is deleted, so a purge leaves no query text on disk.
+    pub fn remove_history(&self, remove: impl Fn(&QueryHistoryEntry) -> bool) -> Result<usize, String> {
+        let _guard = self.lock.lock().unwrap_or_else(|e| e.into_inner());
+        let file = self.paths.history_file();
+        let mut history = self.read_history();
+        let before = history.len();
+        history.retain(|e| !remove(e));
+        if history.is_empty() {
+            // Also covers a file that could not be parsed: it may still hold query text.
+            return match std::fs::remove_file(&file) {
+                Ok(()) => Ok(before),
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(before),
+                Err(e) => Err(e.to_string()),
+            };
+        }
+        if history.len() == before {
+            return Ok(0);
+        }
+        let json = serde_json::to_string_pretty(&history).map_err(|e| e.to_string())?;
+        write_text_atomic(&file, &json).map_err(|e| e.to_string())?;
+        Ok(before - history.len())
+    }
+
     pub fn history_for_connection(&self, connection_id: Option<&str>, filter: Option<&str>) -> Vec<QueryHistoryEntry> {
         let all = self.load_history();
         let filter = filter.map(|f| f.trim().to_lowercase()).filter(|f| !f.is_empty());
@@ -401,6 +425,28 @@ mod tests {
         assert!(s.history_for_connection(Some("a"), None).iter().all(|e| e.connection_id == "a"));
         assert_eq!(s.history_for_connection(Some("a"), Some("q100")).len(), 1);
         assert_eq!(s.history_for_connection(None, Some("Q104")).len(), 1);
+    }
+
+    #[test]
+    fn remove_history_deletes_matches_and_the_file_when_empty() {
+        let (_d, s) = store();
+        for (i, conn) in ["a", "b", "a"].iter().enumerate() {
+            s.add_history(QueryHistoryEntry { query: format!("q{i}"), connection_id: conn.to_string(), ..Default::default() }).unwrap();
+        }
+        assert_eq!(s.remove_history(|e| e.query == "q1").unwrap(), 1);
+        assert_eq!(s.load_history().iter().map(|e| e.query.as_str()).collect::<Vec<_>>(), ["q2", "q0"]);
+        assert_eq!(s.remove_history(|e| e.connection_id == "zzz").unwrap(), 0);
+        assert_eq!(s.remove_history(|e| e.connection_id == "a").unwrap(), 2);
+        assert!(!s.paths.history_file().exists());
+        assert_eq!(s.remove_history(|_| true).unwrap(), 0);
+    }
+
+    #[test]
+    fn purging_removes_an_unreadable_history_file() {
+        let (_d, s) = store();
+        std::fs::write(s.paths.history_file(), "not json: SELECT secret").unwrap();
+        s.remove_history(|_| true).unwrap();
+        assert!(!s.paths.history_file().exists());
     }
 
     #[test]

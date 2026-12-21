@@ -488,7 +488,9 @@ impl DbProvider for SqlServerProvider {
     async fn load_databases(&self, cancel: CancellationToken) -> Result<DbMaster> {
         let mut client = self.connect("master", &cancel).await?;
         let rows = client
-            .simple_query("SELECT name FROM master.sys.databases WHERE name NOT IN ('master','model','msdb','tempdb') ORDER BY name")
+            // master is listed (server-level work: logins, sys views, CREATE DATABASE) but last, so it
+            // is never the database a new connection lands on while there is another.
+            .simple_query("SELECT name FROM master.sys.databases WHERE name NOT IN ('model','msdb','tempdb') ORDER BY CASE WHEN name = 'master' THEN 1 ELSE 0 END, name")
             .await
             .map_err(|e| DataError::Query(describe(&e)))?
             .into_first_result()
@@ -718,58 +720,97 @@ async fn run_batch(p: &SqlServerProvider, database: &str, sql: &str, max_rows: u
     if report.total_ms >= SLOW_CONNECT_MS {
         connect_notes.push(report.describe());
     }
+    // `GO` is a client command: each batch it separates goes to the server on its own, in order,
+    // on this one connection (so temp tables and SET options carry over). The first error stops
+    // the script.
+    let batches = dbclient_core::batches::split_batches(sql);
     let mut truncated = false;
-    {
-        let mut stream = match client.simple_query(sql).await {
-            Ok(s) => s,
-            Err(e) => {
-                set_error(result, &e);
-                return;
-            }
-        };
-        loop {
-            match stream.try_next().await {
-                Ok(Some(QueryItem::Metadata(meta))) => {
-                    result.data.push(ResultSet {
-                        column_names: meta.columns().iter().map(|c| c.name().to_string()).collect(),
-                        column_types: meta.columns().iter().map(|c| Some(type_name(c.column_type()))).collect(),
-                        ..Default::default()
-                    });
+    // Rows affected by the batches that returned no result set.
+    let mut affected = 0i64;
+    'script: for (n, batch) in batches.iter().enumerate() {
+        for _ in 0..batch.repeat {
+            let sets_before = result.data.len();
+            match run_one(&mut client, batch.sql, max_rows, result).await {
+                BatchEnd::Done => {}
+                BatchEnd::Truncated => {
+                    truncated = true;
+                    break 'script;
                 }
-                Ok(Some(QueryItem::Row(row))) => {
-                    let Some(rs) = result.data.last_mut() else { continue };
-                    if max_rows > 0 && rs.rows.len() as u32 >= max_rows {
-                        // Stop reading: the connection is dropped below, which cancels the batch.
-                        rs.truncated = true;
-                        truncated = true;
-                        break;
+                BatchEnd::Failed => {
+                    // The server counts lines from the start of the batch it was sent.
+                    if let Some(line) = result.error_line.as_mut().filter(|l| **l > 0) {
+                        *line += batch.line_offset as i64;
                     }
-                    rs.rows.push(row.cells().map(|(_, d)| format_cell(d)).collect());
+                    if batches.len() > 1 {
+                        if let Some(m) = result.error_message.as_mut() {
+                            m.push_str(&format!(" (batch {} of {})", n + 1, batches.len()));
+                        }
+                    }
+                    break 'script;
                 }
-                Ok(None) => break,
-                Err(e) => {
-                    set_error(result, &e);
-                    break;
-                }
+            }
+            if result.data.len() == sets_before {
+                // tiberius hides the DONE tokens' counts; @@ROWCOUNT still holds the last statement's.
+                affected += match client.simple_query("SELECT @@ROWCOUNT").await {
+                    Ok(s) => s.into_row().await.ok().flatten().and_then(|r| r.get::<i32, _>(0)).unwrap_or(0) as i64,
+                    Err(_) => 0,
+                };
             }
         }
     }
     if result.error_message.is_none() {
-        if result.data.is_empty() {
-            // tiberius hides the DONE tokens' counts; @@ROWCOUNT still holds the last statement's.
-            result.affected_rows = match client.simple_query("SELECT @@ROWCOUNT").await {
-                Ok(s) => s.into_row().await.ok().flatten().and_then(|r| r.get::<i32, _>(0)).unwrap_or(0) as i64,
-                Err(_) => 0,
-            };
-        } else {
-            result.affected_rows = result.data.iter().map(|d| d.rows.len() as i64).sum();
-        }
+        result.affected_rows = if result.data.is_empty() { affected } else { result.data.iter().map(|d| d.rows.len() as i64).sum() };
     }
     if !truncated {
         // The logout round trip isn't part of the query; don't make the result wait for it.
         tokio::spawn(async move {
             let _ = tokio::time::timeout(Duration::from_secs(5), client.close()).await;
         });
+    }
+}
+
+/// How one batch ended.
+enum BatchEnd {
+    Done,
+    /// A result set hit the row limit; the rest of the batch was not read.
+    Truncated,
+    /// The error is in the result.
+    Failed,
+}
+
+/// Sends one batch and reads its result sets into `result`.
+async fn run_one(client: &mut SqlClient, sql: &str, max_rows: u32, result: &mut QueryResult) -> BatchEnd {
+    let mut stream = match client.simple_query(sql).await {
+        Ok(s) => s,
+        Err(e) => {
+            set_error(result, &e);
+            return BatchEnd::Failed;
+        }
+    };
+    loop {
+        match stream.try_next().await {
+            Ok(Some(QueryItem::Metadata(meta))) => {
+                result.data.push(ResultSet {
+                    column_names: meta.columns().iter().map(|c| c.name().to_string()).collect(),
+                    column_types: meta.columns().iter().map(|c| Some(type_name(c.column_type()))).collect(),
+                    ..Default::default()
+                });
+            }
+            Ok(Some(QueryItem::Row(row))) => {
+                let Some(rs) = result.data.last_mut() else { continue };
+                if max_rows > 0 && rs.rows.len() as u32 >= max_rows {
+                    // Stop reading: the caller drops the connection, which cancels the batch.
+                    rs.truncated = true;
+                    return BatchEnd::Truncated;
+                }
+                rs.rows.push(row.cells().map(|(_, d)| format_cell(d)).collect());
+            }
+            Ok(None) => return BatchEnd::Done,
+            Err(e) => {
+                set_error(result, &e);
+                return BatchEnd::Failed;
+            }
+        }
     }
 }
 
