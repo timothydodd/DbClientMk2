@@ -25,10 +25,8 @@ The [Build workflow](../.github/workflows/build.yml) then:
    `THIRD_PARTY_LICENSES.txt` next to the executable.
 5. Builds the portable zip, with the same license files.
 6. Smoke-tests install, upgrade and uninstall on a clean runner.
-7. Publishes the GitHub release with SHA-256 sums.
-8. Publishes the same version to Drydock (`https://registry.dodd.rocks/projects/dbclient`, home
-   LAN only): the `drydock` job runs on the self-hosted `drydock` runner in the home cluster and
-   uploads the Windows installer and portable zip. Notes are the GitHub release's.
+7. Publishes the GitHub release with SHA-256 sums. That's where the Windows downloads live; CI
+   doesn't publish to Drydock, which only gets the Mac build (below).
 
 CI has no macOS jobs: the Mac build is made and published from a Mac (below).
 
