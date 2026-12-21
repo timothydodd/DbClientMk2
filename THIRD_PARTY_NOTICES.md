@@ -45,9 +45,9 @@ repositories linked below.
 
 - The color palette is adapted from [Dracula](https://draculatheme.com) (MIT).
 
-## Rust crates (423)
+## Rust crates (424)
 
-Linked into the desktop app. Licenses: MIT OR Apache-2.0 (208), Apache-2.0 OR MIT (68), MIT (61), Unicode-3.0 (18), MIT/Apache-2.0 (16), Unlicense OR MIT (9), Apache-2.0 (7), BSD-3-Clause (5), MPL-2.0 (5), Apache-2.0 OR ISC OR MIT (2), ISC (2), MIT OR Zlib OR Apache-2.0 (2), Unlicense/MIT (2), Zlib (2), (Apache-2.0 OR MIT) AND BSD-3-Clause (1), (MIT OR Apache-2.0) AND Unicode-3.0 (1), 0BSD OR MIT OR Apache-2.0 (1), Apache-2.0 / MIT (1), Apache-2.0 AND ISC (1), Apache-2.0 AND MIT (1), Apache-2.0/MIT (1), BSD-2-Clause OR Apache-2.0 OR MIT (1), BSD-3-Clause AND MIT (1), BSD-3-Clause/MIT (1), CC0-1.0 OR MIT-0 OR Apache-2.0 (1), CDLA-Permissive-2.0 (1), ISC AND (Apache-2.0 OR ISC) (1), ISC AND (Apache-2.0 OR ISC) AND Apache-2.0 AND MIT AND BSD-3-Clause AND (Apache-2.0 OR ISC OR MIT) AND (Apache-2.0 OR ISC OR MIT-0) (1), MIT OR Apache-2.0 OR Zlib (1), Zlib OR Apache-2.0 OR MIT (1).
+Linked into the desktop app. Licenses: MIT OR Apache-2.0 (208), Apache-2.0 OR MIT (70), MIT (60), Unicode-3.0 (18), MIT/Apache-2.0 (16), Unlicense OR MIT (9), Apache-2.0 (7), BSD-3-Clause (5), MPL-2.0 (5), Apache-2.0 OR ISC OR MIT (2), ISC (2), MIT OR Zlib OR Apache-2.0 (2), Unlicense/MIT (2), Zlib (2), (Apache-2.0 OR MIT) AND BSD-3-Clause (1), (MIT OR Apache-2.0) AND Unicode-3.0 (1), 0BSD OR MIT OR Apache-2.0 (1), Apache-2.0 / MIT (1), Apache-2.0 AND ISC (1), Apache-2.0 AND MIT (1), Apache-2.0/MIT (1), BSD-2-Clause OR Apache-2.0 OR MIT (1), BSD-3-Clause AND MIT (1), BSD-3-Clause/MIT (1), CC0-1.0 OR MIT-0 OR Apache-2.0 (1), CDLA-Permissive-2.0 (1), ISC AND (Apache-2.0 OR ISC) (1), ISC AND (Apache-2.0 OR ISC) AND Apache-2.0 AND MIT AND BSD-3-Clause AND (Apache-2.0 OR ISC OR MIT) AND (Apache-2.0 OR ISC OR MIT-0) (1), MIT OR Apache-2.0 OR Zlib (1), Zlib OR Apache-2.0 OR MIT (1).
 
 | Package | Version | License |
 | --- | --- | --- |
@@ -103,7 +103,7 @@ Linked into the desktop app. Licenses: MIT OR Apache-2.0 (208), Apache-2.0 OR MI
 | [cmov](https://github.com/RustCrypto/utils) | 0.5.4 | Apache-2.0 OR MIT |
 | [connection-string](https://github.com/prisma/connection-string) | 0.2.0 | MIT OR Apache-2.0 |
 | [const-oid](https://github.com/RustCrypto/formats) | 0.10.2 | Apache-2.0 OR MIT |
-| [cookie](https://github.com/SergioBenitez/cookie-rs) | 0.18.2 | MIT OR Apache-2.0 |
+| [cookie](https://github.com/SergioBenitez/cookie-rs) | 0.18.3 | MIT OR Apache-2.0 |
 | [core_detect](https://github.com/thomcc/core_detect) | 1.0.0 | MIT/Apache-2.0 |
 | [cpubits](https://github.com/RustCrypto/utils) | 0.1.1 | MIT OR Apache-2.0 |
 | [cpufeatures](https://github.com/RustCrypto/utils) | 0.2.17 | MIT OR Apache-2.0 |
@@ -112,7 +112,7 @@ Linked into the desktop app. Licenses: MIT OR Apache-2.0 (208), Apache-2.0 OR MI
 | [crossbeam-channel](https://github.com/crossbeam-rs/crossbeam) | 0.5.17 | MIT OR Apache-2.0 |
 | [crossbeam-queue](https://github.com/crossbeam-rs/crossbeam) | 0.3.14 | MIT OR Apache-2.0 |
 | [crossbeam-utils](https://github.com/crossbeam-rs/crossbeam) | 0.8.23 | MIT OR Apache-2.0 |
-| [crypto-bigint](https://github.com/RustCrypto/crypto-bigint) | 0.7.5 | Apache-2.0 OR MIT |
+| [crypto-bigint](https://github.com/RustCrypto/crypto-bigint) | 0.7.12 | Apache-2.0 OR MIT |
 | [crypto-common](https://github.com/RustCrypto/traits) | 0.1.7 | MIT OR Apache-2.0 |
 | [crypto-common](https://github.com/RustCrypto/traits) | 0.2.2 | MIT OR Apache-2.0 |
 | [crypto-primes](https://github.com/entropyxyz/crypto-primes) | 0.7.2 | Apache-2.0 OR MIT |
@@ -120,8 +120,8 @@ Linked into the desktop app. Licenses: MIT OR Apache-2.0 (208), Apache-2.0 OR MI
 | [cssparser-macros](https://github.com/servo/rust-cssparser) | 0.7.1 | MPL-2.0 |
 | [ctor](https://github.com/mmastrac/linktime) | 1.0.13 | Apache-2.0 OR MIT |
 | [ctr](https://github.com/RustCrypto/block-modes) | 0.10.1 | MIT OR Apache-2.0 |
-| [ctutils](https://github.com/RustCrypto/utils) | 0.4.3 | Apache-2.0 OR MIT |
-| [curve25519-dalek](https://github.com/dalek-cryptography/curve25519-dalek/tree/main/curve25519-dalek) | 5.0.0 | BSD-3-Clause |
+| [ctutils](https://github.com/RustCrypto/utils) | 0.4.9 | Apache-2.0 OR MIT |
+| [curve25519-dalek](https://github.com/dalek-cryptography/curve25519-dalek/tree/main/curve25519-dalek) | 5.1.0 | BSD-3-Clause |
 | [curve25519-dalek-derive](https://github.com/dalek-cryptography/curve25519-dalek) | 0.1.1 | MIT/Apache-2.0 |
 | [darling](https://github.com/TedDriggs/darling) | 0.23.0 | MIT |
 | [darling](https://github.com/TedDriggs/darling) | 0.24.1 | MIT |
@@ -150,10 +150,10 @@ Linked into the desktop app. Licenses: MIT OR Apache-2.0 (208), Apache-2.0 OR MI
 | [dtoa-short](https://github.com/upsuper/dtoa-short) | 0.3.5 | MPL-2.0 |
 | [dunce](https://gitlab.com/kornelski/dunce) | 1.0.5 | CC0-1.0 OR MIT-0 OR Apache-2.0 |
 | [dyn-clone](https://github.com/dtolnay/dyn-clone) | 1.0.20 | MIT OR Apache-2.0 |
-| [ecdsa](https://github.com/RustCrypto/signatures) | 0.17.0 | Apache-2.0 OR MIT |
+| [ecdsa](https://github.com/RustCrypto/signatures) | 0.17.1 | Apache-2.0 OR MIT |
 | [ed25519](https://github.com/RustCrypto/signatures) | 3.0.0 | Apache-2.0 OR MIT |
 | [ed25519-dalek](https://github.com/dalek-cryptography/curve25519-dalek/tree/main/ed25519-dalek) | 3.0.0 | BSD-3-Clause |
-| [elliptic-curve](https://github.com/RustCrypto/traits) | 0.14.1 | Apache-2.0 OR MIT |
+| [elliptic-curve](https://github.com/RustCrypto/traits) | 0.14.3 | Apache-2.0 OR MIT |
 | [encoding_rs](https://github.com/hsivonen/encoding_rs) | 0.8.42 | (Apache-2.0 OR MIT) AND BSD-3-Clause |
 | [enum_dispatch](https://gitlab.com/antonok/enum_dispatch) | 0.3.13 | MIT OR Apache-2.0 |
 | [enumflags2](https://github.com/meithecatte/enumflags2) | 0.7.12 | MIT OR Apache-2.0 |
@@ -180,7 +180,6 @@ Linked into the desktop app. Licenses: MIT OR Apache-2.0 (208), Apache-2.0 OR MI
 | [futures-timer](https://github.com/async-rs/futures-timer) | 3.0.4 | MIT/Apache-2.0 |
 | [futures-util](https://github.com/rust-lang/futures-rs) | 0.3.34 | MIT OR Apache-2.0 |
 | [generic-array](https://github.com/fizyk20/generic-array.git) | 0.14.7 | MIT |
-| [generic-array](https://github.com/fizyk20/generic-array.git) | 1.4.5 | MIT |
 | [getrandom](https://github.com/rust-random/getrandom) | 0.1.16 | MIT OR Apache-2.0 |
 | [getrandom](https://github.com/rust-random/getrandom) | 0.2.17 | MIT OR Apache-2.0 |
 | [getrandom](https://github.com/rust-random/getrandom) | 0.3.4 | MIT OR Apache-2.0 |
@@ -243,8 +242,9 @@ Linked into the desktop app. Licenses: MIT OR Apache-2.0 (208), Apache-2.0 OR MI
 | [miniz_oxide](https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide) | 0.8.9 | MIT OR Zlib OR Apache-2.0 |
 | [miniz_oxide](https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide) | 0.9.1 | MIT OR Zlib OR Apache-2.0 |
 | [mio](https://github.com/tokio-rs/mio) | 1.2.4 | MIT |
-| [ml-kem](https://github.com/RustCrypto/KEMs) | 0.3.3 | Apache-2.0 OR MIT |
-| [module-lattice](https://github.com/RustCrypto/KEMs) | 0.2.3 | Apache-2.0 OR MIT |
+| [ml-dsa](https://github.com/RustCrypto/signatures) | 0.1.3 | Apache-2.0 OR MIT |
+| [ml-kem](https://github.com/RustCrypto/KEMs) | 0.3.7 | Apache-2.0 OR MIT |
+| [module-lattice](https://github.com/RustCrypto/KEMs) | 0.2.7 | Apache-2.0 OR MIT |
 | [muda](https://github.com/tauri-apps/muda) | 0.20.0 | Apache-2.0 OR MIT |
 | [multiversion_no_op](https://github.com/hsivonen/multiversion_no_op) | 1.0.0 | Apache-2.0 OR MIT |
 | [mysql-common-derive](https://github.com/blackbeam/rust_mysql_common) | 0.32.2 | MIT OR Apache-2.0 |
@@ -262,7 +262,7 @@ Linked into the desktop app. Licenses: MIT OR Apache-2.0 (208), Apache-2.0 OR MI
 | [option-ext](https://github.com/soc/option-ext.git) | 0.2.0 | MPL-2.0 |
 | [p256](https://github.com/RustCrypto/elliptic-curves) | 0.14.0 | Apache-2.0 OR MIT |
 | [p384](https://github.com/RustCrypto/elliptic-curves) | 0.14.0 | Apache-2.0 OR MIT |
-| [p521](https://github.com/RustCrypto/elliptic-curves) | 0.14.0 | Apache-2.0 OR MIT |
+| [p521](https://github.com/RustCrypto/elliptic-curves) | 0.14.1 | Apache-2.0 OR MIT |
 | [pageant](https://github.com/warp-tech/russh) | 0.2.5 | Apache-2.0 |
 | [parking_lot](https://github.com/Amanieu/parking_lot) | 0.12.5 | MIT OR Apache-2.0 |
 | [parking_lot_core](https://github.com/Amanieu/parking_lot) | 0.9.12 | MIT OR Apache-2.0 |
@@ -276,7 +276,7 @@ Linked into the desktop app. Licenses: MIT OR Apache-2.0 (208), Apache-2.0 OR MI
 | [phf_macros](https://github.com/rust-phf/rust-phf) | 0.13.1 | MIT |
 | [phf_shared](https://github.com/rust-phf/rust-phf) | 0.13.1 | MIT |
 | [pin-project-lite](https://github.com/taiki-e/pin-project-lite) | 0.2.17 | Apache-2.0 OR MIT |
-| [pkcs1](https://github.com/RustCrypto/formats) | 0.8.0-rc.4 | Apache-2.0 OR MIT |
+| [pkcs1](https://github.com/RustCrypto/formats) | 0.8.0 | Apache-2.0 OR MIT |
 | [pkcs5](https://github.com/RustCrypto/formats) | 0.8.1 | Apache-2.0 OR MIT |
 | [pkcs8](https://github.com/RustCrypto/formats) | 0.11.0 | Apache-2.0 OR MIT |
 | [plist](https://github.com/ebarnard/rust-plist/) | 1.10.2 | MIT |
@@ -315,11 +315,11 @@ Linked into the desktop app. Licenses: MIT OR Apache-2.0 (208), Apache-2.0 OR MI
 | [rfc6979](https://github.com/RustCrypto/signatures) | 0.6.0 | Apache-2.0 OR MIT |
 | [rfd](https://github.com/PolyMeilex/rfd) | 0.17.2 | MIT |
 | [ring](https://github.com/briansmith/ring) | 0.17.14 | Apache-2.0 AND ISC |
-| [rsa](https://github.com/RustCrypto/RSA) | 0.10.0-rc.18 | MIT OR Apache-2.0 |
+| [rsa](https://github.com/RustCrypto/RSA) | 0.10.0 | MIT OR Apache-2.0 |
 | [rusqlite](https://github.com/rusqlite/rusqlite) | 0.41.1 | MIT |
-| [russh](https://github.com/warp-tech/russh) | 0.65.1 | Apache-2.0 |
-| [russh-cryptovec](https://github.com/warp-tech/russh) | 0.62.0 | Apache-2.0 |
-| [russh-util](https://github.com/warp-tech/russh) | 0.52.0 | Apache-2.0 |
+| [russh](https://github.com/warp-tech/russh) | 0.66.2 | Apache-2.0 |
+| [russh-cryptovec](https://github.com/warp-tech/russh) | 0.66.2 | Apache-2.0 |
+| [russh-util](https://github.com/warp-tech/russh) | 0.66.0 | Apache-2.0 |
 | [rust_decimal](https://github.com/paupino/rust-decimal) | 1.43.0 | MIT |
 | [rust_xlsxwriter](https://github.com/jmcnamara/rust_xlsxwriter) | 0.102.0 | MIT OR Apache-2.0 |
 | [rustc-hash](https://github.com/rust-lang/rustc-hash) | 2.1.3 | Apache-2.0 OR MIT |
@@ -373,9 +373,10 @@ Linked into the desktop app. Licenses: MIT OR Apache-2.0 (208), Apache-2.0 OR MI
 | [softbuffer](https://github.com/rust-windowing/softbuffer) | 0.4.8 | MIT OR Apache-2.0 |
 | [spki](https://github.com/RustCrypto/formats) | 0.8.1 | Apache-2.0 OR MIT |
 | [sponge-cursor](https://github.com/RustCrypto/utils) | 0.1.0 | MIT OR Apache-2.0 |
-| [ssh-cipher](https://github.com/RustCrypto/SSH) | 0.3.0 | Apache-2.0 OR MIT |
-| [ssh-encoding](https://github.com/RustCrypto/SSH) | 0.3.0 | Apache-2.0 OR MIT |
-| [ssh-key](https://github.com/RustCrypto/SSH) | 0.7.0-rc.11 | Apache-2.0 OR MIT |
+| [ssh-cipher](https://github.com/RustCrypto/SSH) | 0.4.0 | Apache-2.0 OR MIT |
+| [ssh-derive](https://github.com/RustCrypto/SSH) | 0.4.2 | Apache-2.0 OR MIT |
+| [ssh-encoding](https://github.com/RustCrypto/SSH) | 0.4.2 | Apache-2.0 OR MIT |
+| [ssh-key](https://github.com/RustCrypto/SSH) | 0.7.1 | Apache-2.0 OR MIT |
 | [stable_deref_trait](https://github.com/storyyeller/stable_deref_trait) | 1.2.1 | MIT OR Apache-2.0 |
 | [string_cache](https://github.com/servo/string-cache) | 0.9.0 | MIT OR Apache-2.0 |
 | [strsim](https://github.com/rapidfuzz/strsim-rs) | 0.11.1 | MIT |
