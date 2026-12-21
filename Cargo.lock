@@ -1100,7 +1100,7 @@ checksum = "4583a4551df46e2792f82ceeac45e850d2e2d5debba0b91f102385cda5b11f06"
 
 [[package]]
 name = "dbclient"
-version = "1.1.5"
+version = "1.2.0"
 dependencies = [
  "dbclient-core",
  "dbclient-data",
@@ -1120,7 +1120,7 @@ dependencies = [
 
 [[package]]
 name = "dbclient-core"
-version = "1.1.5"
+version = "1.2.0"
 dependencies = [
  "regex",
  "rust_xlsxwriter",
@@ -1131,7 +1131,7 @@ dependencies = [
 
 [[package]]
 name = "dbclient-data"
-version = "1.1.5"
+version = "1.2.0"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -1155,7 +1155,7 @@ dependencies = [
 
 [[package]]
 name = "dbclient-engine"
-version = "1.1.5"
+version = "1.2.0"
 dependencies = [
  "chrono",
  "dbclient-core",
@@ -1172,7 +1172,7 @@ dependencies = [
 
 [[package]]
 name = "dbclient-store"
-version = "1.1.5"
+version = "1.2.0"
 dependencies = [
  "aes-gcm",
  "base64 0.23.1",
