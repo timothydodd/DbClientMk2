@@ -248,7 +248,7 @@ fn run_batch(conn: &rusqlite::Connection, sql: &str, max_rows: u32) -> QueryResu
 fn set_error(result: &mut QueryResult, e: rusqlite::Error) {
     result.error_message = Some(e.to_string());
     if let rusqlite::Error::SqliteFailure(ffi, _) = &e {
-        result.error_code = Some(ffi.extended_code as i64);
+        result.error_code = Some(i64::from(ffi.extended_code.get()));
     }
 }
 
