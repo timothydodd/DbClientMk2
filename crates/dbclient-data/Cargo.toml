@@ -23,7 +23,7 @@ mysql_async = { version = "0.37", default-features = false, features = ["default
 rusqlite = { version = "0.44.0", features = ["bundled", "column_decltype"] }
 # Algorithms are opt-in with default features off; without these, servers and key files that need
 # AES, ECDSA, ECDH/DH or a key passphrase stop working.
-russh = { version = "0.66.2", default-features = false, features = [
+russh = { version = "0.67.1", default-features = false, features = [
     "ring", "flate2", "cipher-aes-cbc", "cipher-aes-ctr", "cipher-aes-gcm", "kex-dh", "kex-ecdh",
     "kex-mlkem", "key-ecdsa", "key-rsa", "key-encryption", "hash-sha1",
 ] }
